@@ -792,6 +792,33 @@ test("direct date conversion APIs should reject invalid dates", () => {
   assert(leapMismatchThrew, "lunarToSolar should reject non-leap month with leap=true");
 });
 
+test("solarToLunar should return day 1 on the first day of every lunar month", () => {
+  assertEquals(
+    solarToLunar(2024, 2, 10),
+    { year: 2024, month: 1, day: 1, isLeapMonth: false },
+    "Seollal 2024 should be lunar 2024-1-1",
+  );
+
+  for (let year = 1900; year <= 2099; year++) {
+    for (let month = 1; month <= 12; month++) {
+      for (const isLeapMonth of [false, true]) {
+        let solar;
+        try {
+          solar = lunarToSolar(year, month, 1, isLeapMonth);
+        } catch (_err) {
+          continue; // no leap month here
+        }
+        if (solar.year > 2099) continue;
+        assertEquals(
+          solarToLunar(solar.year, solar.month, solar.day),
+          { year, month, day: 1, isLeapMonth },
+          `round trip failed for lunar ${year}-${month}-1${isLeapMonth ? " (leap)" : ""}`,
+        );
+      }
+    }
+  }
+});
+
 test("seyun should be in ascending chronological order", () => {
   const result = calculateSaju({
     year: 1992,

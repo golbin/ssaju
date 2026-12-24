@@ -819,6 +819,28 @@ test("solarToLunar should return day 1 on the first day of every lunar month", (
   }
 });
 
+test("lunar conversion should follow the Korean calendar where it differs from the Chinese one", () => {
+  // [lunar year, month, day, leap, solar year, month, day]
+  const cases = [
+    [1997, 1, 1, false, 1997, 2, 8], // Seollal, Chinese New Year was 2/7
+    [2012, 3, 1, true, 2012, 4, 21], // leap 3rd month in Korea, leap 4th in China
+    [2012, 4, 8, false, 2012, 5, 28], // Buddha's Birthday
+    [2017, 5, 1, true, 2017, 6, 24], // leap 5th month in Korea, leap 6th in China
+    [2023, 4, 8, false, 2023, 5, 27], // Buddha's Birthday
+    [2027, 1, 1, false, 2027, 2, 7], // Seollal, Chinese New Year is 2/6
+    [2028, 1, 1, false, 2028, 1, 27], // Seollal, Chinese New Year is 1/26
+  ] as const;
+
+  for (const [ly, lm, ld, leap, year, month, day] of cases) {
+    assertEquals(lunarToSolar(ly, lm, ld, leap), { year, month, day }, `lunar ${ly}-${lm}-${ld} mismatch`);
+    assertEquals(
+      solarToLunar(year, month, day),
+      { year: ly, month: lm, day: ld, isLeapMonth: leap },
+      `solar ${year}-${month}-${day} mismatch`,
+    );
+  }
+});
+
 test("seyun should be in ascending chronological order", () => {
   const result = calculateSaju({
     year: 1992,

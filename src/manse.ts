@@ -399,7 +399,7 @@ export function solarToLunar(year: number, month: number, day: number): {
   let lunarYear = 1900;
   let remainingDays = offset;
 
-  for (let i = 1900; i < 2100 && remainingDays > 0; i++) {
+  for (let i = 1900; i < 2100; i++) {
     const yearDays = getLunarYearDays(i);
     if (remainingDays < yearDays) {
       lunarYear = i;
@@ -412,7 +412,7 @@ export function solarToLunar(year: number, month: number, day: number): {
   let lunarMonth = 1;
   let isLeapMonth = false;
 
-  for (let i = 1; i <= 12 && remainingDays > 0; i++) {
+  for (let i = 1; i <= 12; i++) {
     let monthDays: number;
 
     if (leapMonth > 0 && i === leapMonth + 1 && !isLeapMonth) {
